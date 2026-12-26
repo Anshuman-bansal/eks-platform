@@ -1,0 +1,33 @@
+# Terraform / Terragrunt working dirs
+.terraform/
+.terragrunt-cache/
+.terraform.d/
+
+# State never lives in git. Remote state is in S3, see live/root.hcl.
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# Real variable files stay local.
+*.tfvars
+*.tfvars.json
+
+# Local overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# terraform/ is only ever used through Terragrunt. The lock files that matter
+# are the ones Terragrunt writes into live/dev and live/prod on the first real
+# init, and those get committed then. The one from local checks does not.
+terraform/.terraform.lock.hcl
+
+# Rendered manifests, if you save kubectl kustomize output to look at it
+*.rendered.yaml
+
+.DS_Store
+.idea/
+.vscode/
