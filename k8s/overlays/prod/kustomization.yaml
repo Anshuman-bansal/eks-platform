@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Set here too, so the generated ConfigMap lands in the same namespace and
+# kustomize can rewrite its hashed name inside the Deployment.
+namespace: demo
+
+resources:
+  - ../../base
+
+# SITE_BUCKET must match the site_bucket output of live/prod.
+configMapGenerator:
+  - name: site-config
+    literals:
+      - SITE_BUCKET=platform-prod-site-111122223333
+      - AWS_REGION=eu-central-1
+
+# Three pods minimum, so the spread rule can put one in each AZ.
+patches:
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: web
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+      - op: replace
+        path: /spec/maxReplicas
+        value: 6

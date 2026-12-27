@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Set here too, so the generated ConfigMap lands in the same namespace and
+# kustomize can rewrite its hashed name inside the Deployment.
+namespace: demo
+
+resources:
+  - ../../base
+
+# SITE_BUCKET must match the site_bucket output of live/dev.
+configMapGenerator:
+  - name: site-config
+    literals:
+      - SITE_BUCKET=platform-dev-site-111122223333
+      - AWS_REGION=eu-central-1
+
+# One pod is enough in dev. A short blip during a node drain is fine there.
+patches:
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: web
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2
